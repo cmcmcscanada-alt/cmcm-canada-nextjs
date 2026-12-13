@@ -1,12 +1,8 @@
 import type { NextConfig } from "next";
 
+// Cache Components (the scaffold's default) makes every page that reads cookies or the
+// database need extra wrapping. This is an all-dynamic admin panel, so it is switched off.
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

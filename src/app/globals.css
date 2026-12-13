@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* The admin panel is light only, with the church's blue as the main color. */
+:root {
+  --background: #f4f6fb;
+  --foreground: #1b2a47;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@keyframes admin-nav-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes admin-nav-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-nav-backdrop { animation: admin-nav-backdrop-in 180ms ease-out both; }
+  .admin-nav-drawer { animation: admin-nav-drawer-in 180ms ease-out both; }
+}
