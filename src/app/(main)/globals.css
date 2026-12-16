@@ -1071,8 +1071,12 @@ html:has(dialog[open]) { overflow: hidden; }
 .home-page .home-section-head h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
 .home-page .home-kicker { font-size: .65rem; letter-spacing: 1.4px; }
 .home-page .home-more { font-size: .72rem; }
-.home-page .home-story-copy { padding: 18px 20px; border-left-width: 5px; border-radius: 10px; background: #fff0dc; box-shadow: none; color: #5b5145; font-size: .9rem; line-height: 1.65; }
-.home-page .home-ministry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.home-page .home-story-copy { position: relative; padding: 18px 20px 18px 54px; border: 0; border-radius: 10px; background: #fff0dc; box-shadow: none; color: #5b5145; font-size: .9rem; line-height: 1.65; }
+.home-page .home-story-copy::before { content: "❞"; position: absolute; top: 8px; left: 16px; color: #f7bd78; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+.home-page .home-events { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; gap: 12px; }
+.home-page .home-event:first-child { grid-row: auto; }
+.home-page .home-ministry-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, auto)); gap: 10px; }
+.home-page .home-ministry-tile:nth-child(1), .home-page .home-ministry-tile:nth-child(6) { grid-column: span 2; }
 .home-page .home-ministry-tile { min-height: 140px; border-radius: 12px; }
 
 @media (max-width: 600px) {
@@ -1098,13 +1102,24 @@ html:has(dialog[open]) { overflow: hidden; }
   .home-page .home-chip { padding: 2px 5px; font-size: .45rem; }
   .home-page .home-event-title { font-size: .62rem; line-height: 1.2; }
   .home-page .home-event-summary { font-size: .48rem; line-height: 1.35; }
-  .home-page .home-story-copy { padding: 12px 13px; border-left-width: 4px; border-radius: 9px; font-size: .56rem; line-height: 1.55; }
+  .home-page .home-story-copy { padding: 12px 12px 12px 38px; border-radius: 9px; font-size: .78rem; line-height: 1.55; }
+  .home-page .home-story-copy::before { top: 8px; left: 10px; font-size: 1.8rem; }
   .home-page .home-ministry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .home-page .home-ministry-tile { min-height: 0; aspect-ratio: 1.45 / 1; padding: 7px; border-radius: 8px; font-size: .57rem; }
 }
 
 @media (max-width: 900px) {
   .home-page .home-events { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-page .home-ministry-grid { gap: 8px; }
+  .home-page .home-ministry-tile { min-height: 0; aspect-ratio: 1.8 / 1; padding: 10px; }
+}
+
+@media (max-width: 600px) {
+  .home-page .home-events { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .home-page .home-event:first-child { grid-row: auto; }
+  .home-page .home-ministry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .home-page .home-ministry-tile:nth-child(1),
+  .home-page .home-ministry-tile:nth-child(6) { grid-column: auto; }
 }
 
 /* Sections reveal as they enter the viewport during scrolling. */

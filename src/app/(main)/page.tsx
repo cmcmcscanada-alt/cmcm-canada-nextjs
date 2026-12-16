@@ -85,7 +85,7 @@ export default async function Home() {
       services.push(p);
     }
   }
-  const picks = [...events, ...services].slice(0, 4);
+  const picks = [...events, ...services].slice(0, 3);
   const homeEventCards = picks.map((program) => {
     const state = programState(program, now);
     const platforms = program.platforms ?? [];
