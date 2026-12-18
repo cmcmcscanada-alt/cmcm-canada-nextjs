@@ -3,6 +3,8 @@ import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { connectDb } from "@/lib/db";
 import { DevotionNotificationSubscription } from "@/lib/models/DevotionNotificationSubscription";
+import { churchToday } from "@/lib/time";
+import { sendLateDevotionNotifications } from "@/lib/devotion-notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,16 @@ export async function POST(request: Request) {
     { $set: { time: parsed.data.time, timeZone: parsed.data.timeZone } },
     { upsert: true, runValidators: true },
   );
+
+  // If today's devotion was posted after this person's reminder time, the original
+  // save ran before their device registered. Check again after registration so they
+  // can receive the late alert without waiting for another devotion edit.
+  try {
+    await sendLateDevotionNotifications(churchToday());
+  } catch (error) {
+    console.error("Could not send a late devotion notification after device registration:", error);
+  }
+
   return NextResponse.json({ ok: true });
 }
 
