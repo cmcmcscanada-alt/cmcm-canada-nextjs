@@ -10,8 +10,8 @@ export const DEPARTMENTS: Department[] = [
   { name: "CMCM Youth for Christ", text: "Remember your Creator in the days of your youth.", image: "youth.jpg" },
   { name: "Cornerstone Choir", text: "We will bless the Lord at all times and His praise will continually be in our mouth.", image: "choir.jpg" },
   { name: "Evangelism Team", text: "Preaching the gospel of Jesus Christ to all nations.", image: "evangelism.jpg" },
-  { name: "Eagle Women", text: "CMCM Eagle Women is headed by Pastor Folashade Adebisi, the wife of Prophet Peter Abiola Adebisi.", image: "eagle.jpg" },
-  { name: "Noble Men", text: "CMCM Noble Men is headed by the chairman of the board.", image: "noble.jpg" },
+  { name: "Eagle Women", text: "CMCM Eagle Women is headed by Pastor Folashade Adebisi, the wife of Prophet Peter Abiola Adebisi.", image: "eagle.webp" },
+  { name: "Noble Men", text: "CMCM Noble Men is headed by the chairman of the board.", image: "noble.webp" },
 ];
 
 export const departmentImage = (filename: string) => `/about/departments/${filename}`;

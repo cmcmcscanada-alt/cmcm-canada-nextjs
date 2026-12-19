@@ -12,6 +12,10 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+.brand-christmas { display: none; }
+html[data-brand-season="christmas"] .brand-standard { display: none; }
+html[data-brand-season="christmas"] .brand-christmas { display: block; }
+
 @keyframes admin-nav-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }

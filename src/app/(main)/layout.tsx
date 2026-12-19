@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BRANCHES, phoneLink } from "@/lib/branches";
+import { SeasonalLogo } from "@/components/SeasonalLogo";
 import { SocialIcon } from "./SocialIcon";
 import { ScrollReveal } from "./ScrollReveal";
 import "./globals.css";
@@ -18,11 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* FLOATING TRANSPARENT HEADER */}
         <header className="main-header">
           <a href="/">
-            <img 
-              src="https://iburuj1yfvzpdtt7.public.blob.vercel-storage.com/logo.png" 
-              alt="CMCM Canada Logo" 
-              className="header-logo logo-flip" 
-            />
+            <SeasonalLogo className="header-logo logo-flip" />
           </a>
 
           {/* Menu button for phones and tablets. It is a checkbox, so it works without any JavaScript:
@@ -54,11 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="footer-container">
             
             <div className="footer-col">
-              <img 
-                src="https://iburuj1yfvzpdtt7.public.blob.vercel-storage.com/logo.png" 
-                alt="CMCM Canada Logo" 
-                className="footer-logo" 
-              />
+              <SeasonalLogo className="footer-logo" />
               <p className="footer-text">
                 Experience the life-changing presence of God.
               </p>

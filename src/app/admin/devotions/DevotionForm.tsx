@@ -42,10 +42,11 @@ export function DevotionForm({ action, initial, submitLabel }: { action: (prev: 
       theme: p.theme ?? v.theme,
       basicText: p.basicText ?? v.basicText,
       keyVerseText: p.keyVerseText ?? v.keyVerseText,
-      keyVerseRef: p.keyVerseRef ?? v.keyVerseRef,
+      keyVerseRef: p.keyVerseText ? p.keyVerseRef ?? "" : v.keyVerseRef,
       body: p.body.length ? paragraphsToText(p.body) : v.body,
       prayers: p.prayers.length ? p.prayers.join("\n") : v.prayers,
     }));
+    if (p.basicText) setPassage({ state: "idle" });
     setNotes(p.notes);
   };
 
@@ -53,7 +54,7 @@ export function DevotionForm({ action, initial, submitLabel }: { action: (prev: 
     <form action={formAction} className="space-y-6">
       <Card>
         <h2 className="font-medium text-[#0B1F44]">Paste from Word</h2>
-        <p className="mb-3 mt-1 text-sm text-slate-600">Copy the whole devotion from the Word document, paste it here, and press “Fill the form”.</p>
+        <p className="mb-3 mt-1 text-sm text-slate-600">Paste the whole devotion and press “Fill the form”. Basic Text and Bible Text both work. A key verse ending in v.9 or v9 uses the book and chapter from the basic text.</p>
         <textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder="Sunday, November 1, 2026&#10;Theme: …&#10;Basic Text: …&#10;Key Verse: …" className={inputCls} />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button type="button" onClick={fill} disabled={!pasted.trim()} className={`${btnOutline} w-full sm:w-auto`}>Fill the form</button>

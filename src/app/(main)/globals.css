@@ -7,6 +7,10 @@
   padding: 0;
 }
 
+:root {
+  --reading-size: 1.0625rem;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: #f8fafc;
@@ -725,7 +729,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Text beside a picture; stacked on a phone. */
 .about-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 48px); align-items: center; }
 .about-two-col-top { align-items: start; }
-.about-text p { margin: 0 0 1.1em; line-height: 1.75; color: #334155; font-size: clamp(1rem, 2.4vw, 1.08rem); }
+.about-text p { margin: 0 0 1.1em; line-height: 1.75; color: #334155; font-size: var(--reading-size); }
 .about-text-wide { max-width: 920px; margin: 36px auto 0; }
 .about-centered { text-align: center; }
 .about-amen { font-weight: 800; color: #1A365D; }
@@ -1062,16 +1066,16 @@ html:has(dialog[open]) { overflow: hidden; }
 .home-page .founders-border-box { display: none; }
 .home-page .founders-image { height: 100%; max-height: 260px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
 .home-page .founders-content { flex: 1; max-width: 620px; }
-.home-page .founders-names { margin-bottom: 8px; font-size: 1rem; color: #1e365b; }
-.home-page .founders-text { margin-bottom: 12px; font-size: .88rem; line-height: 1.55; color: #52647d; }
-.home-page .btn-outline { padding: 7px 14px; border: 0; border-radius: 999px; background: #18385f; color: #ffffff; font-size: .75rem; }
+.home-page .founders-names { margin-bottom: 10px; font-size: 1.25rem; color: #1e365b; }
+.home-page .founders-text { margin-bottom: 16px; font-size: var(--reading-size); line-height: 1.65; color: #52647d; }
+.home-page .btn-outline { padding: 9px 18px; border: 0; border-radius: 999px; background: #18385f; color: #ffffff; font-size: .95rem; }
 .home-page .btn-outline:hover { background: #28568d; color: #ffffff; }
 .home-page .home-section { margin-top: 30px; }
 .home-page .home-section-head { margin-bottom: 14px; }
 .home-page .home-section-head h2 { font-size: clamp(1.25rem, 3vw, 1.8rem); }
 .home-page .home-kicker { font-size: .65rem; letter-spacing: 1.4px; }
 .home-page .home-more { font-size: .72rem; }
-.home-page .home-story-copy { position: relative; padding: 18px 20px 18px 54px; border: 0; border-radius: 10px; background: #fff0dc; box-shadow: none; color: #5b5145; font-size: .9rem; line-height: 1.65; }
+.home-page .home-story-copy { position: relative; padding: 18px 20px 18px 54px; border: 0; border-radius: 10px; background: #fff0dc; box-shadow: none; color: #5b5145; font-size: var(--reading-size); line-height: 1.75; }
 .home-page .home-story-copy::before { content: "❞"; position: absolute; top: 8px; left: 16px; color: #f7bd78; font-size: 2.6rem; font-weight: 900; line-height: 1; }
 .home-page .home-events { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; gap: 12px; }
 .home-page .home-event:first-child { grid-row: auto; }
@@ -1080,20 +1084,17 @@ html:has(dialog[open]) { overflow: hidden; }
 .home-page .home-ministry-tile { min-height: 140px; border-radius: 12px; }
 
 @media (max-width: 600px) {
-  .home-page .founders-section { padding: 8px 7px 6px; }
-  .home-page .founders-container { flex-direction: row; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; }
-  .home-page .founders-image-wrapper { flex: 0 0 31%; width: 31%; max-width: 90px; }
-  .home-page .founders-image { width: 100%; max-height: 112px; border-radius: 7px; }
+  .home-page .founders-section { padding: 20px 5% 8px; }
+  .home-page .founders-container { flex-direction: column; align-items: stretch; gap: 18px; padding: 20px; border-radius: 16px; }
+  .home-page .founders-image-wrapper { width: min(100%, 240px); max-width: none; margin: 0 auto; }
+  .home-page .founders-image { width: 100%; height: auto; max-height: none; border-radius: 10px; }
   .home-page .founders-content { min-width: 0; }
-  .home-page .founders-names { margin-bottom: 4px; font-size: clamp(.52rem, 2.2vw, .72rem); line-height: 1.35; }
-  .home-page .founders-text { margin-bottom: 6px; font-size: clamp(.48rem, 1.9vw, .64rem); line-height: 1.45; }
-  .home-page .founders-buttons { gap: 5px; }
-  .home-page .btn-outline { padding: 4px 7px; font-size: clamp(.44rem, 1.7vw, .58rem); }
-  .home-page .home-section { margin-top: 22px; padding: 0 7px; }
-  .home-page .home-section-head { gap: 8px; margin-bottom: 9px; }
-  .home-page .home-section-head h2 { font-size: .86rem; }
-  .home-page .home-kicker { margin-bottom: 3px; font-size: .48rem; letter-spacing: 1px; }
-  .home-page .home-more { font-size: .48rem; }
+  .home-page .founders-buttons { gap: 10px; }
+  .home-page .home-section { margin-top: 32px; padding: 0 5%; }
+  .home-page .home-section-head { gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .home-page .home-section-head h2 { font-size: 1.5rem; }
+  .home-page .home-kicker { margin-bottom: 5px; font-size: .75rem; letter-spacing: 1px; }
+  .home-page .home-more { font-size: .9rem; }
   .home-page .home-events { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .home-page .home-event { border-radius: 11px; box-shadow: 0 3px 10px rgba(27, 42, 71, .08); }
   .home-page .home-event-image { aspect-ratio: 1.65 / 1; }
@@ -1102,8 +1103,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .home-page .home-chip { padding: 2px 5px; font-size: .45rem; }
   .home-page .home-event-title { font-size: .62rem; line-height: 1.2; }
   .home-page .home-event-summary { font-size: .48rem; line-height: 1.35; }
-  .home-page .home-story-copy { padding: 12px 12px 12px 38px; border-radius: 9px; font-size: .78rem; line-height: 1.55; }
-  .home-page .home-story-copy::before { top: 8px; left: 10px; font-size: 1.8rem; }
+  .home-page .home-story-copy { padding: 16px 16px 16px 42px; }
+  .home-page .home-story-copy::before { top: 8px; left: 10px; font-size: 2rem; }
   .home-page .home-ministry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .home-page .home-ministry-tile { min-height: 0; aspect-ratio: 1.45 / 1; padding: 7px; border-radius: 8px; font-size: .57rem; }
 }
