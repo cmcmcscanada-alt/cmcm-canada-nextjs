@@ -7,6 +7,7 @@ import { ReusableResource } from "@/lib/models/ReusableResource";
 import { describeRecurrence, toRecurrence } from "@/lib/recurrence";
 import { formatChurchDateTime, localToUtc, shiftYmd, churchToday } from "@/lib/time";
 import { applyProgramRetention, programEndTime } from "@/lib/programRetention";
+import { PROGRAM_CLOSE_DELAY_MS } from "@/lib/programClosing";
 import { timeZoneLabel } from "@/lib/timezones";
 import { deleteProgram } from "./actions";
 
@@ -50,7 +51,7 @@ export default async function ProgramsPage() {
                   {e.seriesEnd ? (() => {
                     const startsAt = e.seriesStart && e.time ? localToUtc(`${e.seriesStart}T${e.time}`, e.timeZone || undefined).getTime() : e.startsAt.getTime();
                     const endsAt = programEndTime(e)?.getTime() ?? startsAt + 120 * 60_000;
-                    return now < startsAt ? <Pill tone="gold">Upcoming</Pill> : now < endsAt + 2 * 3600_000 ? <Pill tone="green">Ongoing</Pill> : <Pill>Concluded</Pill>;
+                    return now < startsAt ? <Pill tone="gold">Upcoming</Pill> : now < endsAt + PROGRAM_CLOSE_DELAY_MS ? <Pill tone="green">Ongoing</Pill> : <Pill>Concluded</Pill>;
                   })() : null}
                   {e.seriesEnd ? <Pill>Until {e.seriesEnd}</Pill> : null}
                 </div>
@@ -83,7 +84,7 @@ export default async function ProgramsPage() {
         <div className="space-y-3">
           {programs.map((e) => {
             const end = programEndTime(e)?.getTime() ?? e.startsAt.getTime() + 120 * 60_000;
-            const status = now < e.startsAt.getTime() ? "Upcoming" : now < end + 2 * 3600_000 ? "Ongoing" : "Concluded";
+            const status = now < e.startsAt.getTime() ? "Upcoming" : now < end + PROGRAM_CLOSE_DELAY_MS ? "Ongoing" : "Concluded";
             const over = status === "Concluded";
             return (
               <Card key={e._id.toString()} className={`flex flex-wrap items-center justify-between gap-3 !p-4 ${over ? "opacity-60" : ""}`}>

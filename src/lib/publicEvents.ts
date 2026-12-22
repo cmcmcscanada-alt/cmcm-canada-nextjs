@@ -4,9 +4,10 @@
  */
 import { env } from "@/lib/env";
 import type { FeedProgram } from "@/lib/programFeed";
+import { DEFAULT_PROGRAM_DURATION_MS, PROGRAM_CLOSE_DELAY_MS } from "@/lib/programClosing";
 
 const MINUTE = 60_000;
-const DEFAULT_LENGTH = 120 * MINUTE; // a program with no end time is assumed to last 2 hours
+const DEFAULT_LENGTH = DEFAULT_PROGRAM_DURATION_MS;
 
 export const FORMAT_LABEL = { "in-person": "In person", online: "Online", hybrid: "Hybrid" } as const;
 export const PLATFORM_LABEL: Record<string, string> = { youtube: "YouTube", facebook: "Facebook", instagram: "Instagram", zoom: "Zoom" };
@@ -19,11 +20,11 @@ export function fmt(iso: string | Date, options: Intl.DateTimeFormatOptions): st
 export const startMs = (p: FeedProgram) => Date.parse(p.startsAt);
 export const endMs = (p: FeedProgram) => (p.endsAt ? Date.parse(p.endsAt) : startMs(p) + DEFAULT_LENGTH);
 
-// "live" from the start until 30 minutes after the end, "soon" in the 30 minutes before the start,
+// "live" from the start until 10 minutes after the end, "soon" in the 30 minutes before the start,
 // "ended" after that, otherwise "later".
 export type ProgramState = "live" | "soon" | "later" | "ended";
 export function programState(p: FeedProgram, now: number): ProgramState {
-  if (now > endMs(p) + 30 * MINUTE) return "ended";
+  if (now >= endMs(p) + PROGRAM_CLOSE_DELAY_MS) return "ended";
   if (now >= startMs(p)) return "live";
   if (now >= startMs(p) - 30 * MINUTE) return "soon";
   return "later";

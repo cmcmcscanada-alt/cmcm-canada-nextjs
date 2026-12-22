@@ -2,13 +2,14 @@
  * Every program the church has, as plain dated programs (one-time programs, and the repeating
  * programs worked out date by date). This one function feeds both the mobile app (GET /api/programs)
  * and the website's Events page, so they always show the same thing.
- *   - one-time programs from three days ago onward (so one that just ended is still known), and
+ *   - one-time programs that have not closed, and
  *   - the repeating programs (weekly and monthly services) worked out for the next 45 days.
- * Callers hide the programs that are over.
+ * Programs close ten minutes after their effective end.
  */
 import { connectDb } from "@/lib/db";
 import { Program } from "@/lib/models/Program";
 import { applyProgramRetention } from "@/lib/programRetention";
+import { isProgramOpen } from "@/lib/programClosing";
 import { expandRecurring } from "@/lib/recurrence";
 import { resolveProgramResources } from "@/lib/reusableResources";
 import { toProgramDto } from "@/lib/serializers";
@@ -29,8 +30,7 @@ export async function loadPrograms(): Promise<FeedProgram[]> {
   const today = churchToday();
   const now = Date.now();
   const since = new Date(now - 3 * 24 * 3600 * 1000);
-  // Keep a program through its end plus two hours and another two days. For long
-  // programs, its start may be much older than the retention window.
+  // Long programs may have started before the start-time window.
   const endSince = new Date(now - 50 * 3600 * 1000);
   const [oneTime, series] = await Promise.all([
     Program.find({ recurring: { $ne: true }, $or: [{ startsAt: { $gte: since } }, { endsAt: { $gte: endSince } }] }).sort({ startsAt: 1 }).limit(100).lean(),
@@ -49,5 +49,5 @@ export async function loadPrograms(): Promise<FeedProgram[]> {
     const to = s.seriesEnd && s.seriesEnd < horizon ? s.seriesEnd : horizon;
     return expandRecurring(s, from, to);
   });
-  return [...resolvedOneTime.map(toProgramDto), ...repeating].sort((a, b) => a.startsAt.localeCompare(b.startsAt)) as FeedProgram[];
+  return [...resolvedOneTime.map(toProgramDto), ...repeating].filter((program) => isProgramOpen(program, now)).sort((a, b) => a.startsAt.localeCompare(b.startsAt)) as FeedProgram[];
 }

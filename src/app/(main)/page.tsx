@@ -206,7 +206,7 @@ export default async function Home() {
       <section className="home-section" aria-labelledby="ministries-title">
         <div className="home-section-head"><div><p className="home-kicker">Find your place</p><h2 id="ministries-title">Ministries</h2></div><a href="/about/leaders#departments" className="home-more">All departments &rarr;</a></div>
         <div className="home-ministry-grid">
-          {DEPARTMENTS.map((department) => <a key={department.name} href="/about/leaders#departments" className="home-ministry-tile" style={{ backgroundImage: `linear-gradient(0deg, rgba(12,28,51,.84), rgba(12,28,51,.04)), url('${departmentImage(department.image)}')` }}><span>{department.name}</span></a>)}
+          {DEPARTMENTS.slice(0, 3).map((department) => <a key={department.name} href="/about/leaders#departments" className="home-ministry-tile" style={{ backgroundImage: `linear-gradient(0deg, rgba(12,28,51,.84), rgba(12,28,51,.04)), url('${departmentImage(department.image)}')` }}><span>{department.name}</span></a>)}
         </div>
       </section>
 
