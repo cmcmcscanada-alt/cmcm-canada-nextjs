@@ -32,10 +32,10 @@ function monthlyPlaceholder(p: FeedProgram): NonNullable<CardItem["placeholder"]
   const dateRule = /^Day (\d+) of every month/i.exec(rule);
   if (dateRule) {
     const day = Number(dateRule[1]);
-    if (day === 1) return { top: "Every", main: "first day", word: true };
+    if (day === 1) return { top: "Every", main: "First Day", word: true };
     const lastTwo = day % 100;
     const suffix = lastTwo >= 11 && lastTwo <= 13 ? "th" : day % 10 === 1 ? "st" : day % 10 === 2 ? "nd" : day % 10 === 3 ? "rd" : "th";
-    return { top: "Every", main: `${day}${suffix} day`, word: true };
+    return { top: "Every", main: `${day}${suffix} Day`, word: true };
   }
 
   return { top: "Every month", main: "Program", word: true };
@@ -51,7 +51,7 @@ function toCard(p: FeedProgram, kind: Kind, now: number): CardItem {
       ? monthlyPlaceholder(p)
     : {
         top: p.cadence === "daily" ? "Every day" : "Every week",
-        main: p.cadence === "daily" ? "Daily" : fmt(p.startsAt, { weekday: "long" }),
+        main: p.cadence === "daily" ? "Service" : fmt(p.startsAt, { weekday: "long" }),
         word: true,
       };
   return {
