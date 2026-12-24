@@ -3,6 +3,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 type Greeting = "christmas" | "new-year";
+type ParticleStyle = CSSProperties & {
+  "--confetti-drift": string;
+  "--confetti-rotation": string;
+};
 
 const CONFETTI = Array.from({ length: 42 }, (_, index) => ({
   left: `${(index * 47) % 100}%`,
@@ -42,22 +46,22 @@ export function SeasonalGreetingOverlay() {
     <div className={`holiday-overlay holiday-overlay-${greeting}${visible ? " holiday-overlay-visible" : ""}`} aria-hidden="true">
       <div className="holiday-message">{greeting === "christmas" ? "Merry Christmas" : "Happy New Year"}</div>
       <div className="holiday-particles">
-        {CONFETTI.map((piece, index) => (
-          <span
-            key={index}
-            className={`holiday-particle holiday-particle-shape-${piece.shape}`}
-            style={{
+        {CONFETTI.map((piece, index) => {
+          const style: ParticleStyle = {
               left: piece.left,
               animationDelay: piece.delay,
               animationDuration: piece.duration,
               "--confetti-drift": piece.drift,
               "--confetti-rotation": piece.rotation,
-              ...(greeting === "christmas"
-                ? { color: ["#ffffff", "#dff4ff", "#b8e6ff", "#f4fbff", "#c8dcff"][index % 5] }
-                : { backgroundColor: piece.color }),
-            } as CSSProperties}
-          >{greeting === "christmas" ? "❄" : null}</span>
-        ))}
+              color: greeting === "christmas" ? ["#ffffff", "#dff4ff", "#b8e6ff", "#f4fbff", "#c8dcff"][index % 5] : undefined,
+              backgroundColor: greeting === "new-year" ? piece.color : undefined,
+          };
+          return (
+            <span key={index} className={`holiday-particle holiday-particle-shape-${piece.shape}`} style={style}>
+              {greeting === "christmas" ? "❄" : null}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
