@@ -136,13 +136,13 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
         const dayTimeRaw = text(`weekdayTime_${weekday}`);
         const dayEndRaw = text(`weekdayEndTime_${weekday}`);
         if (!dayTimeRaw && !dayEndRaw) continue;
-        const dayTime = dayTimeRaw ? clock.safeParse(dayTimeRaw) : time;
+        const dayTimeResult: ReturnType<typeof clock.safeParse> = clock.safeParse(dayTimeRaw || time.data);
         const dayEndRawValue = dayEndRaw || (dayTimeRaw ? (endTime?.success ? endTime.data : "") : "");
         const dayEnd = dayEndRawValue ? clock.safeParse(dayEndRawValue) : null;
-        if (!dayTime.success || (dayEnd && !dayEnd.success)) return { error: `Choose valid times for ${dayNames[weekday]}.` };
-        const dayDurationMinutes = durationOf(dayTime.data, dayEnd?.success ? dayEnd.data : undefined);
-        if (dayTime.data !== time.data || dayDurationMinutes !== baseDurationMinutes) {
-          dayTimes[String(weekday)] = { time: dayTime.data, durationMinutes: dayDurationMinutes };
+        if (!dayTimeResult.success || (dayEnd && !dayEnd.success)) return { error: `Choose valid times for ${dayNames[weekday]}.` };
+        const dayDurationMinutes = durationOf(dayTimeResult.data, dayEnd?.success ? dayEnd.data : undefined);
+        if (dayTimeResult.data !== time.data || dayDurationMinutes !== baseDurationMinutes) {
+          dayTimes[String(weekday)] = { time: dayTimeResult.data, durationMinutes: dayDurationMinutes };
         }
       }
     }
