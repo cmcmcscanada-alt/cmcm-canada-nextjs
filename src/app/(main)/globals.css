@@ -103,11 +103,11 @@ a {
 }
 
 .hero-slides { position: absolute; inset: 0; overflow: hidden; }
-.hero-slide { position: absolute; inset: 0; background-position: center top; background-size: cover; background-repeat: no-repeat; opacity: 0; transform: scale(1); transition: opacity 1.4s ease; }
+.hero-slide { position: absolute; inset: 0; background-position: center top; background-size: cover; background-repeat: no-repeat; opacity: 0; transform: scale(1.12); transition: opacity 1.4s ease; }
 .hero-slide-active { opacity: 1; animation: hero-image-zoom 12s linear both; }
 @keyframes hero-image-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-slide { transition: none; }
+  .hero-slide { transition: none; transform: none; }
   .hero-slide-active { animation: none; transform: none; }
 }
 
