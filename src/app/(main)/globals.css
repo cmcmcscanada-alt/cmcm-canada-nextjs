@@ -106,9 +106,24 @@ a {
 .hero-slide { position: absolute; inset: 0; background-position: center top; background-size: cover; background-repeat: no-repeat; opacity: 0; transform: scale(1.12); transition: opacity 1.4s ease; }
 .hero-slide-active { opacity: 1; animation: hero-image-zoom 12s linear both; }
 @keyframes hero-image-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+.holiday-overlay { position: fixed; inset: 0; z-index: 2000; overflow: hidden; background: rgba(12, 28, 51, .3); opacity: 0; pointer-events: none; transition: opacity 700ms ease; }
+.holiday-overlay-visible { opacity: 1; }
+.holiday-message { position: absolute; top: clamp(110px, 20vh, 200px); left: 50%; z-index: 1; width: min(92vw, 900px); transform: translateX(-50%); color: #fff; font-family: "Brush Script MT", "Segoe Script", cursive; font-size: clamp(1.85rem, 10vw, 6.5rem); font-style: italic; font-weight: 700; letter-spacing: .02em; line-height: 1.1; text-align: center; white-space: normal; text-shadow: 0 3px 20px rgba(8, 25, 48, .7), 0 0 34px rgba(248, 196, 79, .48); }
+.holiday-particles { position: absolute; inset: 0; overflow: hidden; }
+.holiday-particle { position: absolute; top: -5vh; display: block; width: 8px; height: 15px; border-radius: 2px; opacity: 0; animation-name: holiday-particle-fall; animation-timing-function: ease-in; animation-iteration-count: infinite; }
+.holiday-overlay-christmas .holiday-particle { width: auto; height: auto; background: none !important; font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif; font-size: clamp(1rem, 2vw, 1.8rem); line-height: 1; text-shadow: 0 1px 5px rgba(255, 255, 255, .55); }
+.holiday-particle-shape-1 { width: 6px; height: 6px; border-radius: 50%; }
+.holiday-particle-shape-2 { width: 5px; height: 18px; border-radius: 999px; }
+.holiday-overlay-christmas .holiday-particle-shape-1 { font-size: clamp(.75rem, 1.5vw, 1.25rem); }
+.holiday-overlay-christmas .holiday-particle-shape-2 { font-size: clamp(1.2rem, 2.4vw, 2rem); }
+@keyframes holiday-particle-fall { 0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); } 12% { opacity: .95; } 85% { opacity: .85; } 100% { opacity: 0; transform: translate3d(var(--confetti-drift), 110vh, 0) rotate(var(--confetti-rotation)); } }
+
 @media (prefers-reduced-motion: reduce) {
   .hero-slide { transition: none; transform: none; }
   .hero-slide-active { animation: none; transform: none; }
+  .holiday-overlay, .holiday-overlay-visible { transition: none; }
+  .holiday-particle { display: none; }
 }
 
 .hero-content {

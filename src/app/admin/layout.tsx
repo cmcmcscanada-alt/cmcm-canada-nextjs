@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
   return (
     <div className="min-h-screen md:flex">
-      <aside className="bg-[#1B3A6B] text-white md:flex md:min-h-screen md:w-60 md:shrink-0 md:flex-col">
+      <aside className="bg-[#1B3A6B] text-white md:sticky md:top-0 md:flex md:h-screen md:min-h-0 md:w-60 md:shrink-0 md:flex-col md:overflow-hidden">
         <div className="flex items-center justify-between gap-2 px-4 py-2 md:hidden">
           <div className="font-serif text-lg">CMCM Admin</div>
           <AdminNavigation />
@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="hidden px-5 py-4 md:block">
           <div className="font-serif text-lg">CMCM Admin</div>
         </div>
-        <nav aria-label="Admin navigation" className="hidden flex-1 space-y-1 overflow-y-auto px-3 md:block">
+        <nav aria-label="Admin navigation" className="hidden flex-1 space-y-1 px-3 md:block">
           {ADMIN_NAV.map((item) => (
             <Link key={item.href} href={item.href} className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm text-blue-50 hover:bg-white/10">
               {item.label}

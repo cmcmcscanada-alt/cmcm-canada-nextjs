@@ -11,6 +11,9 @@ export default async function LoginPage() {
         <h1 className="font-serif text-2xl text-[#0B1F44]">CMCM Admin</h1>
         <p className="mb-6 mt-1 text-sm text-slate-600">Sign in to manage the church app.</p>
         <LoginForm />
+        <Link href="/" className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-[#1B3A6B] hover:bg-slate-50">
+          Back to homepage
+        </Link>
         <p className="mt-6 text-center text-sm">
           <Link href="/policy" className="text-[#1B3A6B] underline underline-offset-2">Privacy policy</Link>
         </p>
