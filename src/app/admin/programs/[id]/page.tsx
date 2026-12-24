@@ -44,6 +44,7 @@ export default async function EditProgram({ params }: { params: Promise<{ id: st
     weekday: String(r?.weekday ?? 5),
     time: e.time ?? "19:00",
     endTime: e.time && e.durationMinutes ? addMinutes(e.time, e.durationMinutes) : "",
+    dayTimes: Object.fromEntries(Object.entries(e.dayTimes ?? {}).map(([day, value]) => [day, { time: value.time, endTime: addMinutes(value.time, value.durationMinutes) }])),
     seriesStart: e.seriesStart ?? churchToday(),
     seriesEnd: e.seriesEnd ?? "",
     skipDates: e.skipDates ?? [],

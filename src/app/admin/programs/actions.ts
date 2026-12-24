@@ -37,6 +37,11 @@ const schema = z.object({
 });
 
 const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+const durationOf = (start: string, end?: string) => {
+  if (!end) return 120;
+  const duration = minutesOf(end) - minutesOf(start);
+  return duration <= 0 ? duration + 24 * 60 : duration;
+};
 const ids = (formData: FormData, prefix: string) => [0, 1, 2, 3, 4, 5, 6].filter((i) => formData.get(`${prefix}_${i}`) === "on");
 
 // Creates a program (id = "new") or updates one. Bound to an id in the page: saveProgram.bind(null, id).
@@ -104,6 +109,7 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
     if (seriesEnd?.success && seriesEnd.data < seriesStart.data) return { error: "The last date must be after the first date." };
 
     let recurrence: Record<string, unknown>;
+    let dayTimes: Record<string, { time: string; durationMinutes: number }> | undefined;
     if (v.repeat === "daily") {
       recurrence = { kind: "daily" };
     } else if (v.repeat === "weekly") {
@@ -121,6 +127,26 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
       recurrence = { kind: "monthly-weekday", ordinal, weekday };
     }
 
+    if (v.repeat === "daily" || v.repeat === "weekly") {
+      dayTimes = {};
+      const weekdays = v.repeat === "daily" ? [0, 1, 2, 3, 4, 5, 6] : ids(formData, "weekday");
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const baseDurationMinutes = durationOf(time.data, endTime?.success ? endTime.data : undefined);
+      for (const weekday of weekdays) {
+        const dayTimeRaw = text(`weekdayTime_${weekday}`);
+        const dayEndRaw = text(`weekdayEndTime_${weekday}`);
+        if (!dayTimeRaw && !dayEndRaw) continue;
+        const dayTime = dayTimeRaw ? clock.safeParse(dayTimeRaw) : time;
+        const dayEndRawValue = dayEndRaw || (dayTimeRaw ? (endTime?.success ? endTime.data : "") : "");
+        const dayEnd = dayEndRawValue ? clock.safeParse(dayEndRawValue) : null;
+        if (!dayTime.success || (dayEnd && !dayEnd.success)) return { error: `Choose valid times for ${dayNames[weekday]}.` };
+        const dayDurationMinutes = durationOf(dayTime.data, dayEnd?.success ? dayEnd.data : undefined);
+        if (dayTime.data !== time.data || dayDurationMinutes !== baseDurationMinutes) {
+          dayTimes[String(weekday)] = { time: dayTime.data, durationMinutes: dayDurationMinutes };
+        }
+      }
+    }
+
     // Dates it does NOT happen on (holidays and so on): valid, without repeats, in date order.
     const skipDates = [...new Set(formData.getAll("skipDate").map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
 
@@ -128,16 +154,13 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
     const skipMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].filter((m) => formData.get(`skipMonth_${m}`) === "on");
 
     // How long it lasts. An end time earlier than the start means it runs past midnight.
-    let durationMinutes = 120;
-    if (endTime?.success) {
-      durationMinutes = minutesOf(endTime.data) - minutesOf(time.data);
-      if (durationMinutes <= 0) durationMinutes += 24 * 60;
-    }
+    const durationMinutes = durationOf(time.data, endTime?.success ? endTime.data : undefined);
     when = {
       recurring: true,
       recurrence,
       time: time.data,
       durationMinutes,
+      dayTimes: dayTimes && Object.keys(dayTimes).length ? dayTimes : undefined,
       seriesStart: seriesStart.data,
       seriesEnd: seriesEnd?.success ? seriesEnd.data : undefined,
       skipDates,
@@ -172,7 +195,14 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
   const endOfProgram = v.repeat === "none"
     ? ((when.endsAt as Date | undefined) ?? new Date((when.startsAt as Date).getTime() + 120 * 60_000))
     : when.seriesEnd
-      ? new Date(localToUtc(`${when.seriesEnd as string}T${when.time as string}`, tz).getTime() + Number(when.durationMinutes ?? 120) * 60_000)
+      ? (() => {
+          const lastDate = new Date(`${when.seriesEnd as string}T12:00:00Z`);
+          const weekday = lastDate.getUTCDay();
+          const dayTime = (when.dayTimes as Record<string, { time: string; durationMinutes: number }> | undefined)?.[String(weekday)];
+          const startTime = dayTime?.time ?? when.time as string;
+          const duration = dayTime?.durationMinutes ?? Number(when.durationMinutes ?? 120);
+          return new Date(localToUtc(`${when.seriesEnd as string}T${startTime}`, tz).getTime() + duration * 60_000);
+        })()
       : undefined;
   data.expiresAt = endOfProgram ? new Date(endOfProgram.getTime() + 2 * 24 * 60 * 60_000) : undefined;
 
@@ -189,7 +219,7 @@ async function saveProgramFor(dataset: "programs" | "international", id: string,
       else set[key] = value;
     }
     unset.pinned = 1; // remove the old flag when this program is next saved
-    const oneTimeOnly = ["endsAt"], repeatingOnly = ["recurrence", "time", "durationMinutes", "seriesStart", "seriesEnd", "skipDates", "skipMonths"];
+    const oneTimeOnly = ["endsAt"], repeatingOnly = ["recurrence", "time", "durationMinutes", "dayTimes", "seriesStart", "seriesEnd", "skipDates", "skipMonths"];
     for (const key of data.recurring ? oneTimeOnly : repeatingOnly) if (!(key in set)) unset[key] = 1;
     await ProgramModel.findByIdAndUpdate(id, { $set: set, $unset: unset });
   }

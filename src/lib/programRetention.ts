@@ -6,14 +6,16 @@ const DEFAULT_DURATION_MINUTES = 120;
 const RETENTION_MS = 2 * 24 * 60 * 60 * 1000;
 const expiryIndexes = new WeakMap<object, Promise<string>>();
 
-type RetentionFields = Pick<ProgramDoc, "_id" | "recurring" | "startsAt" | "endsAt" | "durationMinutes" | "seriesEnd" | "time" | "timeZone">;
+type RetentionFields = Pick<ProgramDoc, "_id" | "recurring" | "startsAt" | "endsAt" | "durationMinutes" | "dayTimes" | "seriesEnd" | "time" | "timeZone">;
 
 /** The effective end of a one-time program or the last occurrence in a bounded series. */
 export function programEndTime(program: RetentionFields, fallbackTimeZone?: string): Date | null {
   if (program.recurring) {
     if (!program.seriesEnd) return null;
-    const lastStart = localToUtc(`${program.seriesEnd}T${program.time || "00:00"}`, program.timeZone || fallbackTimeZone);
-    return new Date(lastStart.getTime() + (program.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
+    const lastDate = new Date(`${program.seriesEnd}T12:00:00Z`);
+    const lastSchedule = program.dayTimes?.[String(lastDate.getUTCDay())];
+    const lastStart = localToUtc(`${program.seriesEnd}T${lastSchedule?.time ?? program.time ?? "00:00"}`, program.timeZone || fallbackTimeZone);
+    return new Date(lastStart.getTime() + (lastSchedule?.durationMinutes ?? program.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
   }
   return program.endsAt ?? new Date(program.startsAt.getTime() + DEFAULT_DURATION_MINUTES * 60_000);
 }
@@ -41,7 +43,7 @@ export async function applyProgramRetention(now = new Date(), model: mongoose.Mo
       { recurring: true, seriesEnd: { $exists: true, $ne: "" } },
     ],
   })
-    .select("_id recurring startsAt endsAt durationMinutes seriesEnd time timeZone")
+    .select("_id recurring startsAt endsAt durationMinutes dayTimes seriesEnd time timeZone")
     .lean();
 
   if (legacy.length) {

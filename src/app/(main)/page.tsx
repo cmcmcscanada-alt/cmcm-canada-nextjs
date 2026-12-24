@@ -61,8 +61,8 @@ export default async function Home() {
   const now = Date.now();
   const open = programs.filter((p) => programState(p, now) !== "ended");
 
-  // The next service: the soonest program that is not a daily one.
-  const nextProgram = open.find((p) => p.cadence !== "daily");
+  // The feed is sorted by start time, so its first open item is the next program.
+  const nextProgram = open[0];
   const next: NextService | null = nextProgram
     ? {
       title: nextProgram.title,

@@ -58,7 +58,6 @@ export function describeRecurrence(rule: Recurrence, time: string): string {
 export function expandRecurring(doc: ProgramDoc, fromYmd: string, toYmd: string) {
   if (!doc.recurrence || !doc.time) return [];
   const rule = toRecurrence(doc.recurrence);
-  const minutes = (doc.durationMinutes ?? 120) * 60_000;
   const out = [];
   // Walk through the dates one by one (done in UTC so clock changes can't skip or repeat a day).
   const [y, m, d] = fromYmd.split("-").map(Number);
@@ -71,7 +70,15 @@ export function expandRecurring(doc: ProgramDoc, fromYmd: string, toYmd: string)
     if (doc.skipDates?.includes(ymd)) continue; // cancelled for that date
     if (doc.skipMonths?.includes(Number(ymd.slice(5, 7)))) continue; // a month it takes a break, every year
     // The date and time are in the program's own time zone (the church's unless another is set).
-    const start = localToUtc(`${ymd}T${doc.time}`, doc.timeZone || undefined);
+    const weekday = day.getUTCDay();
+    const daySchedule = doc.dayTimes?.[String(weekday)];
+    const startTime = daySchedule?.time ?? doc.time;
+    const duration = daySchedule?.durationMinutes ?? doc.durationMinutes ?? 120;
+    const start = localToUtc(`${ymd}T${startTime}`, doc.timeZone || undefined);
+    const lastDate = doc.seriesEnd ? new Date(`${doc.seriesEnd}T12:00:00Z`) : undefined;
+    const lastSchedule = lastDate ? doc.dayTimes?.[String(lastDate.getUTCDay())] : undefined;
+    const lastStartTime = lastSchedule?.time ?? doc.time;
+    const lastDuration = lastSchedule?.durationMinutes ?? doc.durationMinutes ?? 120;
     out.push({
       ...toProgramDto(doc),
       id: `${doc._id.toString()}-${ymd}`,
@@ -79,10 +86,10 @@ export function expandRecurring(doc: ProgramDoc, fromYmd: string, toYmd: string)
       cadence: rule.kind === "daily" ? "daily" : rule.kind === "weekly" ? "weekly" : "monthly",
       recurrenceLabel: describeRecurrence(rule, doc.time),
       startsAt: start.toISOString(),
-      endsAt: new Date(start.getTime() + minutes).toISOString(),
+      endsAt: new Date(start.getTime() + duration * 60_000).toISOString(),
       ...(doc.seriesEnd ? {
         scheduleStartsAt: localToUtc(`${doc.seriesStart || ymd}T00:00`, doc.timeZone || undefined).toISOString(),
-        scheduleEndsAt: new Date(localToUtc(`${doc.seriesEnd}T${doc.time}`, doc.timeZone || undefined).getTime() + minutes).toISOString(),
+        scheduleEndsAt: new Date(localToUtc(`${doc.seriesEnd}T${lastStartTime}`, doc.timeZone || undefined).getTime() + lastDuration * 60_000).toISOString(),
       } : {}),
     });
   }

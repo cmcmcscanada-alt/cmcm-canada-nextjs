@@ -31,6 +31,7 @@ export type ProgramFormValues = {
   weekday: string;
   time: string; // "09:00"
   endTime: string;
+  dayTimes: Record<string, { time: string; endTime: string }>;
   seriesStart: string; // "2026-11-08"
   seriesEnd: string;
   skipDates: string[]; // dates it does not happen ("2026-12-25")
@@ -55,6 +56,15 @@ const prettyDate = (ymd: string) => {
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const addMinutes = (time: string, minutes: number) => {
+  const total = (Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + minutes) % (24 * 60);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+};
+const durationBetween = (start: string, end: string) => {
+  if (!end) return 120;
+  const minutes = Number(end.slice(0, 2)) * 60 + Number(end.slice(3)) - Number(start.slice(0, 2)) * 60 - Number(start.slice(3));
+  return minutes <= 0 ? minutes + 24 * 60 : minutes;
+};
 const PLATFORMS = [
   { key: "youtube", label: "YouTube" },
   { key: "facebook", label: "Facebook" },
@@ -71,6 +81,10 @@ export function ProgramForm({ action, initial, submitLabel, resources, basePath 
   const [imageError, setImageError] = useState("");
   const imageInput = useRef<HTMLInputElement>(null);
   const [repeat, setRepeat] = useState(initial.repeat);
+  const [weekdays, setWeekdays] = useState(initial.weekdays);
+  const [overrideDays, setOverrideDays] = useState(Object.keys(initial.dayTimes).map(Number));
+  const [baseTime, setBaseTime] = useState(initial.time);
+  const [baseEndTime, setBaseEndTime] = useState(initial.endTime);
   const [format, setFormat] = useState(initial.format);
   const [checked, setChecked] = useState<string[]>(initial.platforms);
   const [locationResource, setLocationResource] = useState(initial.locationResource);
@@ -207,11 +221,30 @@ export function ProgramForm({ action, initial, submitLabel, resources, basePath 
                 <div className="flex flex-wrap gap-x-5 gap-y-2">
                   {DAYS.map((d, i) => (
                     <label key={d} className="flex items-center gap-2 text-sm text-slate-800">
-                      <input type="checkbox" name={`weekday_${i}`} defaultChecked={initial.weekdays.includes(i)} />
+                      <input type="checkbox" name={`weekday_${i}`} checked={weekdays.includes(i)} onChange={(event) => setWeekdays((current) => event.target.checked ? [...current, i].sort() : current.filter((day) => day !== i))} />
                       {d}
                     </label>
                   ))}
                 </div>
+              </div>
+            ) : null}
+
+            {repeat === "daily" || repeat === "weekly" ? (
+              <div className="mt-4 space-y-3 rounded-lg bg-slate-50 p-3">
+                <p className="text-sm text-slate-600">Set different times for specific days if needed. Other days use the main times above.</p>
+                {(repeat === "daily" ? DAYS.map((_, day) => day) : weekdays).map((day) => {
+                  const dayTime = initial.dayTimes[String(day)];
+                  const hasOverride = overrideDays.includes(day);
+                  return (
+                    <div key={day} className="grid items-center gap-2 sm:grid-cols-[8rem_1fr_1fr]">
+                      <label className="flex items-center gap-2 text-sm font-medium text-slate-800"><input type="checkbox" checked={hasOverride} onChange={(event) => setOverrideDays((current) => event.target.checked ? [...current, day].sort() : current.filter((item) => item !== day))} />{DAYS[day]}</label>
+                      {hasOverride ? <>
+                        <label className="text-xs text-slate-600">Starts at<input type="time" name={`weekdayTime_${day}`} defaultValue={dayTime?.time ?? baseTime} className={`${inputCls} mt-1`} /></label>
+                        <label className="text-xs text-slate-600">Ends at<input type="time" name={`weekdayEndTime_${day}`} defaultValue={dayTime?.endTime ?? addMinutes(dayTime?.time ?? baseTime, durationBetween(baseTime, baseEndTime))} className={`${inputCls} mt-1`} /></label>
+                      </> : <span className="text-xs text-slate-500 sm:col-span-2">Uses the main times</span>}
+                    </div>
+                  );
+                })}
               </div>
             ) : null}
 
@@ -255,10 +288,10 @@ export function ProgramForm({ action, initial, submitLabel, resources, basePath 
 
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Starts at">
-                <input type="time" name="time" defaultValue={initial.time} required className={inputCls} />
+                <input type="time" name="time" defaultValue={initial.time} onChange={(event) => setBaseTime(event.target.value)} required className={inputCls} />
               </Field>
               <Field label="Ends at" hint="Optional. Without it the app assumes 2 hours.">
-                <input type="time" name="endTime" defaultValue={initial.endTime} className={inputCls} />
+                <input type="time" name="endTime" defaultValue={initial.endTime} onChange={(event) => setBaseEndTime(event.target.value)} className={inputCls} />
               </Field>
               <Field label="First date" hint="It never happens before this day.">
                 <input type="date" name="seriesStart" defaultValue={initial.seriesStart} required className={inputCls} />

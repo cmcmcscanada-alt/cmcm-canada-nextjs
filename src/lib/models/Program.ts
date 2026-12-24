@@ -21,6 +21,7 @@ export type ProgramDoc = {
   recurrence?: RecurrenceDoc;
   time?: string; // repeating programs: start time "HH:MM" (church time)
   durationMinutes?: number;
+  dayTimes?: Record<string, { time: string; durationMinutes: number }>;
   seriesStart?: string; // repeating programs: first date "yyyy-mm-dd"
   seriesEnd?: string; // ...and the last date, if it ends
   skipDates?: string[]; // repeating programs: dates ("yyyy-mm-dd") when it does NOT happen
@@ -53,6 +54,7 @@ export const programSchema = new Schema(
     },
     time: String,
     durationMinutes: Number,
+    dayTimes: { type: Schema.Types.Mixed },
     seriesStart: String,
     seriesEnd: String,
     skipDates: [String],
