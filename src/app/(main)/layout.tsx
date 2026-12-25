@@ -3,7 +3,6 @@ import { BRANCHES, phoneLink } from "@/lib/branches";
 import { SeasonalLogo } from "@/components/SeasonalLogo";
 import { SocialIcon } from "./SocialIcon";
 import { ScrollReveal } from "./ScrollReveal";
-import { SeasonalGreetingOverlay } from "./ChristmasOverlay";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +15,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="public-site">
-        <SeasonalGreetingOverlay />
         <ScrollReveal />
         {/* FLOATING TRANSPARENT HEADER */}
         <header className="main-header">

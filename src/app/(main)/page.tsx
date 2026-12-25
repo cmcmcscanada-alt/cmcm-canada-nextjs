@@ -16,6 +16,7 @@ import { BRANCHES } from "@/lib/branches";
 import { calendarUrl, FORMAT_LABEL, fmt, mapsUrl, PLATFORM_LABEL, programState, seriesId, serviceSchedule, whenLine } from "@/lib/publicEvents";
 import { NextServiceCard, type NextService } from "./NextServiceCard";
 import { HeroCarousel } from "./HeroCarousel";
+import { SeasonalGreetingOverlay } from "./ChristmasOverlay";
 import { HomeEventsBoard } from "./HomeEventsBoard";
 import { getStripPhotos } from "@/lib/galleryStrip";
 import { DEPARTMENTS, departmentImage } from "@/lib/departments";
@@ -121,6 +122,7 @@ export default async function Home() {
 
   return (
     <main className="home-page">
+      <SeasonalGreetingOverlay />
       {/* HERO */}
       <section className="hero-section" style={{ backgroundImage: `url('${heroImages[0]}')` }}>
         <HeroCarousel images={heroImages} />
