@@ -41,10 +41,20 @@ export function SeasonalGreetingOverlay() {
   }, []);
 
   if (!greeting) return null;
+  const message = greeting === "christmas" ? "Merry Christmas" : "Happy New Year";
 
   return (
     <div className={`holiday-overlay holiday-overlay-${greeting}${visible ? " holiday-overlay-visible" : ""}`} aria-hidden="true">
-      <div className="holiday-message">{greeting === "christmas" ? "Merry Christmas" : "Happy New Year"}</div>
+      <div className="holiday-message">
+        {Array.from(message).map((character, index) => (
+          <span key={`${index}-${character}`} style={{ animationDelay: `${index * 75}ms` }}>{character === " " ? "\u00a0" : character}</span>
+        ))}
+      </div>
+      {greeting === "new-year" ? (
+        <div className="holiday-fireworks" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, index) => <span key={index} className={`holiday-firework holiday-firework-${index + 1}`} />)}
+        </div>
+      ) : null}
       <div className="holiday-particles">
         {CONFETTI.map((piece, index) => {
           const style: ParticleStyle = {
